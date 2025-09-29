@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -9,7 +9,7 @@ import { useSearch } from '../context/SearchContext';
 import { addToCart } from '../lib/localStorage';
 import { Product } from '../lib/mockData';
 
-export default function SearchPage() {
+function SearchContent() {
   const searchParams = useSearchParams();
   const query = searchParams.get('q') || '';
   const { performSearch } = useSearch();
@@ -117,5 +117,21 @@ export default function SearchPage() {
         )}
       </Container>
     </div>
+  );
+}
+
+export default function SearchPage() {
+  return (
+    <Suspense fallback={
+      <div className="py-12">
+        <Container>
+          <div className="text-center py-12">
+            <p>Loading search results...</p>
+          </div>
+        </Container>
+      </div>
+    }>
+      <SearchContent />
+    </Suspense>
   );
 }
